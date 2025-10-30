@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CosmicAI - AI Chatbot Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --cosmic-purple: #667eea;
+            --cosmic-pink: #f093fb;
+            --cosmic-cyan: #4facfe;
+            --deep-space: #0f0c29;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        .cosmic-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Glass Morphism */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .glass-dark {
+            background: rgba(15, 12, 41, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.5);
+        }
+
+        /* Gradient Buttons */
+        .btn-gradient {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-gradient:hover::before {
+            left: 100%;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-gradient);
+        }
+
+        .btn-accent {
+            background: var(--accent-gradient);
+        }
+
+        /* Glow Effects */
+        .glow {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .glow-pink {
+            box-shadow: 0 0 20px rgba(240, 147, 251, 0.5);
+        }
+
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.5);
+        }
+
+        /* Animated Cards */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Pulse Animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Chat Messages */
+        .chat-message {
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading Animation */
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--cosmic-cyan);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 4px;
+        }
+
+        /* Navigation */
+        .nav-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: var(--primary-gradient);
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(240, 147, 251, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Plan Cards */
+        .plan-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card.featured {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(240, 147, 251, 0.2) 100%);
+            border: 2px solid var(--cosmic-purple);
+            transform: scale(1.05);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .plan-card.featured:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        /* Input Fields */
+        .cosmic-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .cosmic-input:focus {
+            outline: none;
+            border-color: var(--cosmic-purple);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .cosmic-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: var(--glass-dark);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+            display: none;
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Chat Widget */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+
+        .chat-bubble {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .chat-bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 380px;
+            height: 500px;
+            background: var(--glass-dark);
+            border-radius: 20px;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-window {
+                width: calc(100vw - 40px);
+                right: -10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg"></div>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-check-circle text-green-400"></i>
+            <span id="notificationText">Success!</span>
+        </div>
+    </div>
+
+    <!-- Login/Register View -->
+    <div id="authView" class="min-h-screen flex items-center justify-center p-4">
+        <div class="glass-dark p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 mb-4">
+                    <i class="fas fa-robot text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    CosmicAI
+                </h1>
+                <p class="text-gray-400 mt-2">AI-Powered Chatbot Platform</p>
+            </div>
+
+            <div id="loginForm">
+                <h2 class="text-xl font-semibold mb-6">Welcome Back</h2>
+                <div class="space-y-4">
+                    <input type="email" id="loginEmail" placeholder="Email" class="cosmic-input">
+                    <input type="password" id="loginPassword" placeholder="Password" class="cosmic-input">
+                    <button onclick="login()" class="btn-gradient w-full">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Sign In
+                    </button>
+                </div>
+                <p class="text-center mt-6 text-gray-400">
+                    Don't have an account? 
+                    <a href="#" onclick="showRegister()" class="text-purple-400 hover:text-purple-300">Sign up</a>
+                </p>
+                <div class="mt-4 p-3 glass rounded-lg">
+                    <p class="text-xs text-gray-400">Demo Account:</p>
+                    <p class="text-xs text-gray-300">demo@cosmicai.com / demo123</p>
+                </div>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <h2 class="text-xl font-semibold mb-6">Create Account</h2>
+                <div class="space-y-4">
+                    <input type="text" id="registerName" placeholder="Full Name" class="cosmic-input">
+                    <input type="email" id="registerEmail" placeholder="Email" class="cosmic-input">
+                    <input type="password" id="registerPassword" placeholder="Password" class="cosmic-input">
+                    <button onclick="register()" class="btn-gradient w-full">
+                        <i class="fas fa-user-plus mr-2"></i> Create Account
+                    </button>
+                </div>
+                <p class="text-center mt-6 text-gray-400">
+                    Already have an account? 
+                    <a href="#" onclick="showLogin()" class="text-purple-400 hover:text-purple-300">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboardView" style="display: none;">
+        <!-- Navigation -->
+        <nav class="glass-dark m-4 p-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-8">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <span class="text-xl font-bold">CosmicAI</span>
+                    </div>
+                    <div class="hidden md:flex gap-2">
+                        <div class="nav-item active" onclick="showView('dashboard')">
+                            <i class="fas fa-home mr-2"></i> Dashboard
+                        </div>
+                        <div class="nav-item" onclick="showView('chatbots')">
+                            <i class="fas fa-robot mr-2"></i> Chatbots
+                        </div>
+                        <div class="nav-item" onclick="showView('analytics')">
+                            <i class="fas fa-chart-line mr-2"></i> Analytics
+                        </div>
+                        <div class="nav-item" onclick="showView('pricing')">
+                            <i class="fas fa-crown mr-2"></i> Upgrade
+                        </div>
+                        <div class="nav-item" onclick="showView('settings')">
+                            <i class="fas fa-cog mr-2"></i> Settings
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="showNotification('Feature coming soon!')" class="relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 w-2 h-2 bg-pink-500 rounded-full pulse"></span>
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <img src="https://picsum.photos/seed/user/40/40" alt="User" class="w-10 h-10 rounded-full">
+                        <div>
+                            <p class="text-sm font-semibold" id="userName">User</p>
+                            <p class="text-xs text-gray-400" id="userPlan">Free Plan</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="text-red-400 hover:text-red-300">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div id="dashboardContent" class="p-4">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-2">Welcome back, <span id="dashboardUserName">User</span>!</h1>
+                <p class="text-gray-400">Here's what's happening with your AI chatbots today.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-robot text-2xl text-purple-400"></i>
+                        <span class="text-xs text-green-400">+12%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold" id="totalChatbots">3</h3>
+                    <p class="text-sm text-gray-400">Active Chatbots</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-comments text-2xl text-pink-400"></i>
+                        <span class="text-xs text-green-400">+24%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold" id="totalConversations">1,284</h3>
+                    <p class="text-sm text-gray-400">Total Conversations</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-users text-2xl text-cyan-400"></i>
+                        <span class="text-xs text-green-400">+8%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold" id="totalUsers">892</h3>
+                    <p class="text-sm text-gray-400">Unique Users</p>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-smile text-2xl text-yellow-400"></i>
+                        <span class="text-xs text-green-400">+5%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold">94%</h3>
+                    <p class="text-sm text-gray-400">Satisfaction Rate</p>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-dark p-6">
+                    <h2 class="text-xl font-semibold mb-4">Recent Activity</h2>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 p-3 glass rounded-lg">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                                <i class="fas fa-robot text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold">Support Bot v2</p>
+                                <p class="text-xs text-gray-400">Handled 45 conversations</p>
+                            </div>
+                            <span class="text-xs text-gray-500">2m ago</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 glass rounded-lg">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center">
+                                <i class="fas fa-chart-line text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold">Performance Update</p>
+                                <p class="text-xs text-gray-400">Response time improved by 15%</p>
+                            </div>
+                            <span class="text-xs text-gray-500">1h ago</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 glass rounded-lg">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-green-500 to-teal-500 flex items-center justify-center">
+                                <i class="fas fa-check text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold">Training Complete</p>
+                                <p class="text-xs text-gray-400">Sales bot updated with new data</p>
+                            </div>
+                            <span class="text-xs text-gray-500">3h ago</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-dark p-6">
+                    <h2 class="text-xl font-semibold mb-4">Quick Actions</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="showView('chatbots'); createNewChatbot()" class="p-4 glass rounded-lg text-left hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fas fa-plus-circle text-2xl text-purple-400 mb-2"></i>
+                            <p class="text-sm font-semibold">Create Chatbot</p>
+                            <p class="text-xs text-gray-400">Build new AI assistant</p>
+                        </button>
+                        <button onclick="showView('analytics')" class="p-4 glass rounded-lg text-left hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fas fa-chart-bar text-2xl text-pink-400 mb-2"></i>
+                            <p class="text-sm font-semibold">View Analytics</p>
+                            <p class="text-xs text-gray-400">Track performance</p>
+                        </button>
+                        <button onclick="showNotification('Training started!')" class="p-4 glass rounded-lg text-left hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fas fa-brain text-2xl text-cyan-400 mb-2"></i>
+                            <p class="text-sm font-semibold">Train AI</p>
+                            <p class="text-xs text-gray-400">Improve responses</p>
+                        </button>
+                        <button onclick="showView('settings')" class="p-4 glass rounded-lg text-left hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fas fa-sliders-h text-2xl text-yellow-400 mb-2"></i>
+                            <p class="text-sm font-semibold">Configure</p>
+                            <p class="text-xs text-gray-400">Adjust settings</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chatbots View -->
+        <div id="chatbotsContent" style="display: none;" class="p-4">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold">My Chatbots</h1>
+                <button onclick="createNewChatbot()" class="btn-gradient">
+                    <i class="fas fa-plus mr-2"></i> Create New Chatbot
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="chatbotsGrid">
+                <!-- Chatbot cards will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Analytics View -->
+        <div id="analyticsContent" style="display: none;" class="p-4">
+            <h1 class="text-3xl font-bold mb-6">Analytics Dashboard</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="glass-dark p-6">
+                    <h2 class="text-xl font-semibold mb-4">Conversation Trends</h2>
+                    <canvas id="conversationChart" width="400" height="200"></canvas>
+                </div>
+                <div class="glass-dark p-6">
+                    <h2 class="text-xl font-semibold mb-4">User Engagement</h2>
+                    <canvas id="engagementChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-dark p-6">
+                <h2 class="text-xl font-semibold mb-4">Top Performing Chatbots</h2>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-4 glass rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">Support Bot v2</p>
+                                <p class="text-sm text-gray-400">Customer Service</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">523</p>
+                            <p class="text-sm text-green-400">+15% this week</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-4 glass rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">Sales Assistant</p>
+                                <p class="text-sm text-gray-400">E-commerce</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">412</p>
+                            <p class="text-sm text-green-400">+8% this week</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between p-4 glass rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-green-500 to-teal-500 flex items-center justify-center">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">FAQ Bot</p>
+                                <p class="text-sm text-gray-400">Information</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">349</p>
+                            <p class="text-sm text-green-400">+12% this week</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing View -->
+        <div id="pricingContent" style="display: none;" class="p-4">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold mb-4">Choose Your Plan</h1>
+                <p class="text-gray-400 text-lg">Scale your AI chatbot operations with our flexible pricing</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <div class="plan-card">
+                    <h3 class="text-2xl font-bold mb-2">Starter</h3>
+                    <p class="text-gray-400 mb-4">Perfect for small businesses</p>
+                    <div class="text-4xl font-bold mb-6">
+                        $29<span class="text-lg text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Up to 3 chatbots</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>1,000 conversations/month</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Basic analytics</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Email support</span>
+                        </li>
+                    </ul>
+                    <button onclick="selectPlan('Starter')" class="btn-gradient w-full">
+                        Get Started
+                    </button>
+                </div>
+
+                <div class="plan-card featured">
+                    <div class="absolute top-0 right-0 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-3 py-1 rounded-bl-lg rounded-tr-lg">
+                        POPULAR
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Professional</h3>
+                    <p class="text-gray-400 mb-4">For growing businesses</p>
+                    <div class="text-4xl font-bold mb-6">
+                        $79<span class="text-lg text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Up to 10 chatbots</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>10,000 conversations/month</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Advanced analytics</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Priority support</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Custom branding</span>
+                        </li>
+                    </ul>
+                    <button onclick="selectPlan('Professional')" class="btn-gradient w-full">
+                        Get Started
+                    </button>
+                </div>
+
+                <div class="plan-card">
+                    <h3 class="text-2xl font-bold mb-2">Enterprise</h3>
+                    <p class="text-gray-400 mb-4">For large organizations</p>
+                    <div class="text-4xl font-bold mb-6">
+                        $199<span class="text-lg text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Unlimited chatbots</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Unlimited conversations</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Custom AI training</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>Dedicated support</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-400"></i>
+                            <span>API access</span>
+                        </li>
+                    </ul>
+                    <button onclick="selectPlan('Enterprise')" class="btn-gradient w-full">
+                        Contact Sales
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settingsContent" style="display: none;" class="p-4">
+            <h1 class="text-3xl font-bold mb-6">Settings</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass-dark p-6">
+                        <h2 class="text-xl font-semibold mb-4">Profile Information</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Full Name</label>
+                                <input type="text" id="settingsName" class="cosmic-input" value="John Doe">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Email</label>
+                                <input type="email" id="settingsEmail" class="cosmic-input" value="demo@cosmicai.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Company</label>
+                                <input type="text" class="cosmic-input" placeholder="Your company name">
+                            </div>
+                            <button onclick="saveSettings()" class="btn-gradient">
+                                <i class="fas fa-save mr-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-dark p-6">
+                        <h2 class="text-xl font-semibold mb-4">Notification Preferences</h2>
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between p-3 glass rounded-lg cursor-pointer">
+                                <span>Email Notifications</span>
+                                <input type="checkbox" checked class="w-5 h-5">
+                            </label>
+                            <label class="flex items-center justify-between p-3 glass rounded-lg cursor-pointer">
+                                <span>Push Notifications</span>
+                                <input type="checkbox" checked class="w-5 h-5">
+                            </label>
+                            <label class="flex items-center justify-between p-3 glass rounded-lg cursor-pointer">
+                                <span>Weekly Reports</span>
+                                <input type="checkbox" class="w-5 h-5">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="glass-dark p-6">
+                        <h2 class="text-xl font-semibold mb-4">Current Plan</h2>
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                                <i class="fas fa-crown text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold" id="currentPlan">Free Plan</h3>
+                            <p class="text-sm text-gray-400 mb-4">3 chatbots • 1,000 conv/month</p>
+                            <button onclick="showView('pricing')" class="btn-gradient w-full">
+                                Upgrade Plan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-dark p-6">
+                        <h2 class="text-xl font-semibold mb-4">Danger Zone</h2>
+                        <button onclick="confirmDeleteAccount()" class="w-full p-3 bg-red-500 bg-opacity-20 border border-red-500 rounded-lg text-red-400 hover:bg-opacity-30 transition-all">
+                            <i class="fas fa-trash mr-2"></i> Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <div class="chat-window" id="chatWindow">
+            <div class="p-4 border-b border-gray-700 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold">CosmicAI Assistant</p>
+                        <p class="text-xs text-green-400">Online</p>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="flex-1 p-4 overflow-y-auto" id="chatMessages" style="height: calc(100% - 120px);">
+                <div class="chat-message mb-3">
+                    <div class="glass p-3 rounded-lg inline-block">
+                        <p class="text-sm">Hello! I'm your AI assistant. How can I help you today?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-700">
+                <div class="flex gap-2">
+                    <input type="text" id="chatInput" placeholder="Type your message..." class="cosmic-input flex-1" onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button onclick="sendMessage()" class="btn-gradient px-4">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="chat-bubble" onclick="toggleChat()">
+            <i class="fas fa-comments text-2xl"></i>
+        </div>
+    </div>
+
+    <!-- Create Chatbot Modal -->
+    <div id="createChatbotModal" class="modal">
+        <div class="glass-dark p-8 w-full max-w-2xl m-4">
+            <h2 class="text-2xl font-bold mb-6">Create New Chatbot</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Chatbot Name</label>
+                    <input type="text" id="chatbotName" class="cosmic-input" placeholder="e.g., Customer Support Bot">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Purpose</label>
+                    <select id="chatbotPurpose" class="cosmic-input">
+                        <option>Customer Support</option>
+                        <option>Sales Assistant</option>
+                        <option>FAQ Bot</option>
+                        <option>Lead Generation</option>
+                        <option>Custom</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Personality</label>
+                    <select id="chatbotPersonality" class="cosmic-input">
+                        <option>Professional</option>
+                        <option>Friendly</option>
+                        <option>Casual</option>
+                        <option>Formal</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Welcome Message</label>
+                    <textarea id="chatbotWelcome" class="cosmic-input" rows="3" placeholder="Hello! How can I assist you today?"></textarea>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="closeCreateChatbotModal()" class="px-6 py-2 glass rounded-lg hover:bg-white hover:bg-opacity-10 transition-all">
+                    Cancel
+                </button>
+                <button onclick="saveChatbot()" class="btn-gradient flex-1">
+                    <i class="fas fa-robot mr-2"></i> Create Chatbot
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication System
+        let currentUser = null;
+        let chatbots = [];
+        let conversations = [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            initializeChatbots();
+            animateStats();
+        });
+
+        function checkAuth() {
+            const user = localStorage.getItem('cosmicAI_user');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showDashboard();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            // Check for demo account or existing user
+            const users = JSON.parse(localStorage.getItem('cosmicAI_users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user || (email === 'demo@cosmicai.com' && password === 'demo123')) {
+                currentUser = user || {
+                    id: Date.now(),
+                    name: 'Demo User',
+                    email: 'demo@cosmicai.com',
+                    plan: 'Professional'
+                };
+                localStorage.setItem('cosmicAI_user', JSON.stringify(currentUser));
+                showDashboard();
+                showNotification('Welcome back!');
+            } else {
+                showNotification('Invalid credentials', 'error');
+            }
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (!name || !email || !password) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('cosmicAI_users') || '[]');
+            
+            if (users.find(u => u.email === email)) {
+                showNotification('Email already exists', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: password,
+                plan: 'Free'
+            };
+
+            users.push(newUser);
+            localStorage.setItem('cosmicAI_users', JSON.stringify(users));
+            
+            currentUser = newUser;
+            localStorage.setItem('cosmicAI_user', JSON.stringify(currentUser));
+            showDashboard();
+            showNotification('Account created successfully!');
+        }
+
+        function logout() {
+            localStorage.removeItem('cosmicAI_user');
+            currentUser = null;
+            document.getElementById('authView').style.display = 'flex';
+            document.getElementById('dashboardView').style.display = 'none';
+            showNotification('Logged out successfully');
+        }
+
+        function showDashboard() {
+            document.getElementById('authView').style.display = 'none';
+            document.getElementById('dashboardView').style.display = 'block';
+            
+            // Update user info
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userPlan').textContent = currentUser.plan + ' Plan';
+            document.getElementById('dashboardUserName').textContent = currentUser.name.split(' ')[0];
+            document.getElementById('settingsName').value = currentUser.name;
+            document.getElementById('settingsEmail').value = currentUser.email;
+            document.getElementById('currentPlan').textContent = currentUser.plan + ' Plan';
+            
+            // Load chatbots
+            loadChatbots();
+        }
+
+        function showView(view) {
+            // Hide all content
+            document.getElementById('dashboardContent').style.display = 'none';
+            document.getElementById('chatbotsContent').style.display = 'none';
+            document.getElementById('analyticsContent').style.display = 'none';
+            document.getElementById('pricingContent').style.display = 'none';
+            document.getElementById('settingsContent').style.display = 'none';
+            
+            // Show selected content
+            document.getElementById(view + 'Content').style.display = 'block';
+            
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Load charts if analytics
+            if (view === 'analytics') {
+                setTimeout(() => drawCharts(), 100);
+            }
+        }
+
+        function initializeChatbots() {
+            const defaultChatbots = [
+                {
+                    id: 1,
+                    name: 'Support Bot v2',
+                    purpose: 'Customer Support',
+                    status: 'active',
+                    conversations: 523,
+                    satisfaction: 94
+                },
+                {
+                    id: 2,
+                    name: 'Sales Assistant',
+                    purpose: 'Sales',
+                    status: 'active',
+                    conversations: 412,
+                    satisfaction: 91
+                },
+                {
+                    id: 3,
+                    name: 'FAQ Bot',
+                    purpose: 'Information',
+                    status: 'active',
+                    conversations: 349,
+                    satisfaction: 96
+                }
+            ];
+            
+            const savedChatbots = localStorage.getItem('cosmicAI_chatbots');
+            if (savedChatbots) {
+                chatbots = JSON.parse(savedChatbots);
+            } else {
+                chatbots = defaultChatbots;
+                localStorage.setItem('cosmicAI_chatbots', JSON.stringify(chatbots));
+            }
+        }
+
+        function loadChatbots() {
+            const grid = document.getElementById('chatbotsGrid');
+            grid.innerHTML = '';
+            
+            chatbots.forEach(chatbot => {
+                const card = document.createElement('div');
+                card.className = 'glass-dark p-6 card-hover';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <span class="px-3 py-1 text-xs rounded-full ${chatbot.status === 'active' ? 'bg-green-500 bg-opacity-20 text-green-400' : 'bg-gray-500 bg-opacity-20 text-gray-400'}">
+                            ${chatbot.status}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">${chatbot.name}</h3>
+                    <p class="text-sm text-gray-400 mb-4">${chatbot.purpose}</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Conversations</span>
+                            <span>${chatbot.conversations}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Satisfaction</span>
+                            <span>${chatbot.satisfaction}%</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="editChatbot(${chatbot.id})" class="flex-1 p-2 glass rounded-lg hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="testChatbot(${chatbot.id})" class="flex-1 p-2 glass rounded-lg hover:bg-white hover:bg-opacity-10 transition-all">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button onclick="deleteChatbot(${chatbot.id})" class="flex-1 p-2 glass rounded-lg hover:bg-red-500 hover:bg-opacity-20 transition-all">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function createNewChatbot() {
+            document.getElementById('createChatbotModal').classList.add('active');
+        }
+
+        function closeCreateChatbotModal() {
+            document.getElementById('createChatbotModal').classList.remove('active');
+        }
+
+        function saveChatbot() {
+            const name = document.getElementById('chatbotName').value;
+            const purpose = document.getElementById('chatbotPurpose').value;
+            const personality = document.getElementById('chatbotPersonality').value;
+            const welcome = document.getElementById('chatbotWelcome').value;
+            
+            if (!name) {
+                showNotification('Please enter a chatbot name', 'error');
+                return;
+            }
+            
+            const newChatbot = {
+                id: Date.now(),
+                name: name,
+                purpose: purpose,
+                personality: personality,
+                welcome: welcome || 'Hello! How can I assist you today?',
+                status: 'active',
+                conversations: 0,
+                satisfaction: 0
+            };
+            
+            chatbots.push(newChatbot);
+            localStorage.setItem('cosmicAI_chatbots', JSON.stringify(chatbots));
+            
+            closeCreateChatbotModal();
+            loadChatbots();
+            showNotification('Chatbot created successfully!');
+            
+            // Clear form
+            document.getElementById('chatbotName').value = '';
+            document.getElementById('chatbotWelcome').value = '';
+        }
+
+        function editChatbot(id) {
+            showNotification('Edit feature coming soon!');
+        }
+
+        function testChatbot(id) {
+            toggleChat();
+            showNotification('Chatbot test started!');
+        }
+
+        function deleteChatbot(id) {
+            if (confirm('Are you sure you want to delete this chatbot?')) {
+                chatbots = chatbots.filter(c => c.id !== id);
+                localStorage.setItem('cosmicAI_chatbots', JSON.stringify(chatbots));
+                loadChatbots();
+                showNotification('Chatbot deleted');
+            }
+        }
+
+        function selectPlan(plan) {
+            currentUser.plan = plan;
+            localStorage.setItem('cosmicAI_user', JSON.stringify(currentUser));
+            document.getElementById('userPlan').textContent = plan + ' Plan';
+            document.getElementById('currentPlan').textContent = plan + ' Plan';
+            showNotification(`Upgraded to ${plan} plan!`);
+        }
+
+        function saveSettings() {
+            currentUser.name = document.getElementById('settingsName').value;
+            currentUser.email = document.getElementById('settingsEmail').value;
+            localStorage.setItem('cosmicAI_user', JSON.stringify(currentUser));
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('dashboardUserName').textContent = currentUser.name.split(' ')[0];
+            
+            showNotification('Settings saved successfully!');
+        }
+
+        function confirmDeleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                const users = JSON.parse(localStorage.getItem('cosmicAI_users') || '[]');
+                const updatedUsers = users.filter(u => u.id !== currentUser.id);
+                localStorage.setItem('cosmicAI_users', JSON.stringify(updatedUsers));
+                logout();
+                showNotification('Account deleted');
+            }
+        }
+
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.classList.toggle('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message mb-3 text-right';
+            userMsg.innerHTML = `
+                <div class="bg-gradient-to-r from-purple-500 to-pink-500 p-3 rounded-lg inline-block">
+                    <p class="text-sm">${message}</p>
+                </div>
+            `;
+            messagesContainer.appendChild(userMsg);
+            
+            input.value = '';
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'chat-message mb-3';
+                aiMsg.innerHTML = `
+                    <div class="glass p-3 rounded-lg inline-block">
+                        <p class="text-sm">I understand you're asking about "${message}". Let me help you with that...</p>
+                    </div>
+                `;
+                messagesContainer.appendChild(aiMsg);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1000);
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            if (type === 'error') {
+                notification.querySelector('i').className = 'fas fa-exclamation-circle text-red-400';
+            } else {
+                notification.querySelector('i').className = 'fas fa-check-circle text-green-400';
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function animateStats() {
+            // Animate numbers on load
+            const animateValue = (id, start, end, duration) => {
+                const obj = document.getElementById(id);
+                const range = end - start;
+                const minTimer = 50;
+                let stepTime = Math.abs(Math.floor(duration / range));
+                stepTime = Math.max(stepTime, minTimer);
+                const startTime = new Date().getTime();
+                const endTime = startTime + duration;
+                
+                function run() {
+                    const now = new Date().getTime();
+                    const remaining = Math.max((endTime - now) / duration, 0);
+                    const value = Math.round(end - (remaining * range));
+                    obj.textContent = value.toLocaleString();
+                    if (value < end) {
+                        setTimeout(run, stepTime);
+                    }
+                }
+                
+                run();
+            };
+            
+            if (document.getElementById('totalChatbots')) {
+                animateValue('totalChatbots', 0, 3, 1000);
+                animateValue('totalConversations', 0, 1284, 1500);
+                animateValue('totalUsers', 0, 892, 1200);
+            }
+        }
+
+        function drawCharts() {
+            // Simple chart drawing using canvas
+            const convCanvas = document.getElementById('conversationChart');
+            const engCanvas = document.getElementById('engagementChart');
+            
+            if (convCanvas && engCanvas) {
+                const convCtx = convCanvas.getContext('2d');
+                const engCtx = engCanvas.getContext('2d');
+                
+                // Draw conversation chart
+                convCtx.strokeStyle = '#667eea';
+                convCtx.lineWidth = 2;
+                convCtx.beginPath();
+                convCtx.moveTo(0, 150);
+                convCtx.lineTo(80, 120);
+                convCtx.lineTo(160, 100);
+                convCtx.lineTo(240, 80);
+                convCtx.lineTo(320, 60);
+                convCtx.lineTo(400, 40);
+                convCtx.stroke();
+                
+                // Draw engagement chart
+                engCtx.fillStyle = '#f093fb';
+                engCtx.fillRect(0, 160, 60, 40);
+                engCtx.fillRect(80, 140, 60, 60);
+                engCtx.fillRect(160, 120, 60, 80);
+                engCtx.fillRect(240, 100, 60, 100);
+                engCtx.fillRect(320, 80, 60, 120);
+            }
+        }
+
+        // Modal close on outside click
+        document.getElementById('createChatbotModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCreateChatbotModal();
+            }
+        });
+    </script>
+</body>
+</html>
